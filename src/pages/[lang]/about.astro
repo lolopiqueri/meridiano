@@ -1,0 +1,154 @@
+---
+import { Image } from 'astro:assets';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import NewsletterBox from '../../components/NewsletterBox.astro';
+import studioImg from '../../assets/images/editorial-studio.jpg';
+import { siteConfig, type Locale } from '../../config/site';
+
+export function getStaticPaths() {
+  return [{ params: { lang: 'es' } }, { params: { lang: 'en' } }];
+}
+
+const lang = Astro.params.lang as Locale;
+const isEs = lang === 'es';
+const title = isEs ? 'Sobre Meridiano' : 'About Meridiano';
+const description = isEs
+  ? 'Nuestra misión editorial, estándares de publicación y el equipo detrás de Meridiano.'
+  : 'Our editorial mission, publishing standards, and the team behind Meridiano.';
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  lang={lang}
+  alternates={{ es: '/es/about/', en: '/en/about/' }}
+>
+  <section class="container page-header">
+    <span class="eyebrow">{isEs ? 'Nuestra publicación' : 'Our publication'}</span>
+    <h1 class="page-title">{title}</h1>
+    <p class="page-deck">
+      {isEs
+        ? 'Una revista digital independiente y bilingüe dedicada a escribir con calma sobre lugares, objetos cotidianos y tecnología humana.'
+        : 'An independent bilingual digital magazine dedicated to calm writing about places, everyday craft, and human technology.'}
+    </p>
+  </section>
+
+  <figure class="container studio-figure">
+    <Image
+      src={studioImg}
+      alt={
+        isEs
+          ? 'Estudio editorial luminoso con estanterías de roble y vistas al mar'
+          : 'Sunlit editorial studio library with warm oak shelves overlooking calm coastal water'
+      }
+      widths={[640, 1024, 1440]}
+      sizes="(max-width: 1280px) 100vw, 1200px"
+      format="webp"
+      quality={84}
+      loading="eager"
+      fetchpriority="high"
+      class="studio-img"
+    />
+  </figure>
+
+  <div class="reading-container prose prose-legal about-body">
+    {isEs ? (
+      <>
+        <h2>Qué nos mueve</h2>
+        <p>
+          <strong>{siteConfig.brand}</strong> nació con una idea simple: recuperar en la web la sensación de abrir una revista impresa un domingo por la mañana. Sin ventanas emergentes agresivas, sin titulares engañosos y sin artículos interminables pensados solo para retener un clic.
+        </p>
+        <p>
+          Publicamos guías de viaje pausado, ensayos sobre hábitos y diseño cotidiano, y crónicas sobre cultura digital en español e inglés. Cada texto busca aportar criterio práctico, experiencia real y una lectura agradable en cualquier pantalla.
+        </p>
+
+        <h2>Estándares editoriales y sostenibilidad</h2>
+        <ul>
+          <li><strong>Autoría verificable:</strong> todos nuestros artículos son revisados y firmados por nuestro equipo editorial antes de publicarse.</li>
+          <li><strong>Independencia:</strong> nuestras recomendaciones de barrios, cafés, rutas o herramientas no se venden por mención.</li>
+          <li><strong>Publicidad transparente:</strong> financiamos la operación mediante espacios publicitarios claramente etiquetados a través de Google AdSense, integrados sin saltos de diseño ni interrupciones agresivas.</li>
+        </ul>
+
+        <h2>Equipo editorial</h2>
+        <ul>
+          <li><strong>Lucía Fernández</strong> — Editora de viajes y diseño urbano (Montevideo / Lisboa).</li>
+          <li><strong>Mateo Silva</strong> — Editor de estilo de vida, hábitos y ensayos breves.</li>
+          <li><strong>Camila Duarte</strong> — Investigadora en cultura digital y medios independientes.</li>
+        </ul>
+
+        <p>
+          Si quieres proponernos una historia, corregir un dato o consultar por colaboraciones, escríbenos desde nuestra <a href="/es/contact/">página de contacto</a> o directamente a <a href={`mailto:${siteConfig.contactEmail}`}>{siteConfig.contactEmail}</a>.
+        </p>
+      </>
+    ) : (
+      <>
+        <h2>Why we publish</h2>
+        <p>
+          <strong>{siteConfig.brand}</strong> started with a simple goal: bringing the calm rhythm of a Sunday print magazine back to the open web. No hostile pop-ups, no breathless headlines, and no padded filler written solely for algorithms.
+        </p>
+        <p>
+          We publish slow travel guides, lifestyle essays, and digital culture dispatches in both Spanish and English. Every story is edited for practical usefulness, clarity, and comfortable reading on any screen.
+        </p>
+
+        <h2>Editorial standards & sustainability</h2>
+        <ul>
+          <li><strong>Human editorial review:</strong> every piece is drafted, edited, and signed by named contributors before publication.</li>
+          <li><strong>Independence:</strong> neighborhood, café, route, and tool recommendations are never sold for placement.</li>
+          <li><strong>Respectful advertising:</strong> this magazine stays free through clearly labeled Google AdSense placements designed to prevent layout shifts and preserve reading focus.</li>
+        </ul>
+
+        <h2>Masthead</h2>
+        <ul>
+          <li><strong>Lucía Fernández</strong> — Travel & urban design editor (Montevideo / Lisbon).</li>
+          <li><strong>Mateo Silva</strong> — Lifestyle editor and essayist.</li>
+          <li><strong>Camila Duarte</strong> — Digital culture & independent media researcher.</li>
+        </ul>
+
+        <p>
+          For story pitches, factual corrections, or partnership inquiries, visit our <a href="/en/contact/">contact page</a> or write to <a href={`mailto:${siteConfig.contactEmail}`}>{siteConfig.contactEmail}</a>.
+        </p>
+      </>
+    )}
+  </div>
+
+  <NewsletterBox lang={lang} />
+</BaseLayout>
+
+<style>
+  .page-header {
+    padding-block: clamp(2.5rem, 5vw, 4rem) 2rem;
+    max-inline-size: 54rem;
+  }
+
+  .page-title {
+    margin: 0.45rem 0 0.85rem;
+    font-family: var(--font-serif);
+    font-size: var(--text-display);
+    font-weight: 500;
+    letter-spacing: -0.03em;
+    line-height: 1.08;
+  }
+
+  .page-deck {
+    margin: 0;
+    font-size: var(--text-lg);
+    color: var(--ink-muted);
+    max-inline-size: 56ch;
+  }
+
+  .studio-figure {
+    margin-block: 0 3rem;
+  }
+
+  .studio-img {
+    inline-size: 100%;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    border-radius: var(--radius-sm);
+    background-color: var(--wash);
+  }
+
+  .about-body {
+    padding-block-end: 1.5rem;
+  }
+</style>

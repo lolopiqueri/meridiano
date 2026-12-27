@@ -1,0 +1,213 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { siteConfig, type Locale } from '../../config/site';
+
+export function getStaticPaths() {
+  return [{ params: { lang: 'es' } }, { params: { lang: 'en' } }];
+}
+
+const lang = Astro.params.lang as Locale;
+const isEs = lang === 'es';
+const title = isEs ? 'Contacto' : 'Contact';
+const description = isEs
+  ? 'Comunícate con la redacción de Meridiano para consultas, correcciones editoriales o publicidad.'
+  : 'Reach the Meridiano editorial desk for inquiries, corrections, or advertising questions.';
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  lang={lang}
+  alternates={{ es: '/es/contact/', en: '/en/contact/' }}
+>
+  <section class="container contact-section">
+    <div class="contact-intro">
+      <span class="eyebrow">{isEs ? 'Redacción' : 'Editorial desk'}</span>
+      <h1 class="page-title">{title}</h1>
+      <p class="page-deck">
+        {isEs
+          ? 'Leemos cada mensaje con calma. Ya sea una corrección en una guía, una propuesta editorial o una consulta comercial, solemos responder en un plazo de 2 a 3 días hábiles.'
+          : 'We read every note carefully. Whether you have a guide correction, a story pitch, or a business inquiry, we typically respond within 2 to 3 business days.'}
+      </p>
+
+      <div class="contact-cards">
+        <div class="info-block">
+          <p class="eyebrow-muted">{isEs ? 'Correo general' : 'General email'}</p>
+          <a href={`mailto:${siteConfig.contactEmail}`} class="info-link">
+            {siteConfig.contactEmail}
+          </a>
+        </div>
+        <div class="info-block">
+          <p class="eyebrow-muted">{isEs ? 'Tiempo de respuesta' : 'Response time'}</p>
+          <p class="info-text">{isEs ? '48–72 horas hábiles' : '48–72 business hours'}</p>
+        </div>
+      </div>
+    </div>
+
+    <form id="contact-form" class="contact-form" novalidate>
+      <div class="field">
+        <label for="c-name">{isEs ? 'Nombre' : 'Name'}</label>
+        <input id="c-name" name="name" type="text" required autocomplete="name" />
+      </div>
+
+      <div class="field">
+        <label for="c-email">{isEs ? 'Correo electrónico' : 'Email'}</label>
+        <input id="c-email" name="email" type="email" required autocomplete="email" />
+      </div>
+
+      <div class="field">
+        <label for="c-topic">{isEs ? 'Motivo' : 'Subject'}</label>
+        <select id="c-topic" name="topic">
+          <option value="editorial">{isEs ? 'Propuesta editorial / colaboración' : 'Editorial pitch / collaboration'}</option>
+          <option value="correction">{isEs ? 'Corrección o actualización de un artículo' : 'Correction or article update'}</option>
+          <option value="advertising">{isEs ? 'Publicidad y patrocinios' : 'Advertising & sponsorships'}</option>
+          <option value="privacy">{isEs ? 'Privacidad y datos personales' : 'Privacy & personal data'}</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="c-message">{isEs ? 'Mensaje' : 'Message'}</label>
+        <textarea id="c-message" name="message" rows="5" required></textarea>
+      </div>
+
+      <button type="submit" class="btn btn-primary submit-btn">
+        {isEs ? 'Enviar mensaje' : 'Send message'}
+      </button>
+
+      <p id="contact-status" class="form-status" role="status" aria-live="polite" hidden>
+        {isEs
+          ? `Gracias por escribirnos. Este formulario está en modo demostración: conecta Formspree, Web3Forms o tu backend para recibir envíos, o escríbenos directo a ${siteConfig.contactEmail}.`
+          : `Thank you for reaching out. This form is running in demo mode — connect Formspree, Web3Forms, or your backend for live delivery, or email us at ${siteConfig.contactEmail}.`}
+      </p>
+    </form>
+  </section>
+</BaseLayout>
+
+<script>
+  const form = document.getElementById('contact-form') as HTMLFormElement | null;
+  const status = document.getElementById('contact-status');
+
+  form?.addEventListener('submit', (event) => {
+    event.preventDefault();
+    if (!form.checkValidity()) {
+      form.reportValidity();
+      return;
+    }
+    if (status) status.hidden = false;
+    form.reset();
+  });
+</script>
+
+<style>
+  .contact-section {
+    padding-block: clamp(2.5rem, 5vw, 4.5rem) 2rem;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+    gap: 3rem 4.5rem;
+    align-items: start;
+  }
+
+  @media (max-width: 860px) {
+    .contact-section {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  .page-title {
+    margin: 0.45rem 0 0.85rem;
+    font-family: var(--font-serif);
+    font-size: var(--text-display);
+    font-weight: 500;
+    letter-spacing: -0.03em;
+    line-height: 1.08;
+  }
+
+  .page-deck {
+    margin: 0;
+    font-size: var(--text-lg);
+    color: var(--ink-muted);
+    max-inline-size: 46ch;
+  }
+
+  .contact-cards {
+    margin-block-start: 2.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    padding-block-start: 1.5rem;
+    border-block-start: 1px solid var(--border);
+  }
+
+  .info-block p {
+    margin: 0;
+  }
+
+  .info-link {
+    display: inline-block;
+    margin-block-start: 0.2rem;
+    font-family: var(--font-serif);
+    font-size: 1.35rem;
+    color: var(--accent);
+    text-decoration: none;
+  }
+
+  .info-link:hover {
+    text-decoration: underline;
+  }
+
+  .info-text {
+    margin-block-start: 0.2rem;
+    font-size: var(--text-base);
+    color: var(--ink);
+  }
+
+  .contact-form {
+    padding: clamp(1.5rem, 3vw, 2.25rem);
+    background-color: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    display: flex;
+    flex-direction: column;
+    gap: 1.15rem;
+  }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+  }
+
+  .field label {
+    font-size: var(--text-sm);
+    font-weight: 500;
+    color: var(--ink);
+  }
+
+  .field input,
+  .field select,
+  .field textarea {
+    inline-size: 100%;
+    padding: 0.7rem 0.85rem;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    background-color: var(--bg);
+    color: var(--ink);
+  }
+
+  .field textarea {
+    resize: vertical;
+  }
+
+  .submit-btn {
+    align-self: flex-start;
+  }
+
+  .form-status {
+    margin: 0.25rem 0 0;
+    padding: 0.85rem 1rem;
+    background-color: var(--wash);
+    border-inline-start: 2px solid var(--accent);
+    font-size: var(--text-sm);
+    color: var(--ink);
+  }
+</style>

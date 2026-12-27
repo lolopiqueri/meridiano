@@ -1,0 +1,52 @@
+---
+import { siteConfig } from '../config/site';
+---
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{siteConfig.brand} — Viajes, estilo de vida y cultura digital</title>
+    <meta name="description" content="Meridiano: revista digital bilingüe en español e inglés." />
+    <meta http-equiv="refresh" content="0;url=/es/" />
+    <link rel="canonical" href={`${siteConfig.siteUrl}/es/`} />
+    <link rel="alternate" hreflang="es" href={`${siteConfig.siteUrl}/es/`} />
+    <link rel="alternate" hreflang="en" href={`${siteConfig.siteUrl}/en/`} />
+    <link rel="alternate" hreflang="x-default" href={`${siteConfig.siteUrl}/es/`} />
+    <script is:inline>
+      const lang = (navigator.language || 'es').toLowerCase();
+      window.location.replace(lang.startsWith('en') ? '/en/' : '/es/');
+    </script>
+    <style>
+      body {
+        margin: 0;
+        min-block-size: 100dvb;
+        display: grid;
+        place-items: center;
+        font-family: Georgia, serif;
+        background: #f9f7f3;
+        color: #1b1917;
+      }
+      main {
+        text-align: center;
+        padding: 2rem;
+      }
+      a {
+        display: inline-block;
+        margin: 0.5rem 0.75rem;
+        color: #8c4a2f;
+        font-family: system-ui, sans-serif;
+        font-size: 0.95rem;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>{siteConfig.brand}</h1>
+      <p>
+        <a href="/es/">Entrar en Español →</a>
+        <a href="/en/">Enter in English →</a>
+      </p>
+    </main>
+  </body>
+</html>

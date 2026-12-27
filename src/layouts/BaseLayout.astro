@@ -1,0 +1,182 @@
+---
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import CookieConsent from '../components/CookieConsent.astro';
+import { siteConfig, type Locale } from '../config/site';
+import { ui } from '../i18n/ui';
+
+interface Props {
+  title: string;
+  description?: string;
+  lang: Locale;
+  canonicalPath?: string;
+  alternates?: {
+    es: string;
+    en: string;
+  };
+  ogType?: 'website' | 'article';
+  ogImage?: string;
+  publishedTime?: string;
+  modifiedTime?: string;
+  author?: string;
+  jsonLd?: Record<string, unknown> | Array<Record<string, unknown>>;
+  noindex?: boolean;
+}
+
+const {
+  title,
+  lang,
+  description = ui[lang].metaDescription,
+  canonicalPath = Astro.url.pathname,
+  alternates,
+  ogType = 'website',
+  ogImage,
+  publishedTime,
+  modifiedTime,
+  author,
+  jsonLd,
+  noindex = false,
+} = Astro.props;
+
+const canonicalUrl = new URL(canonicalPath, siteConfig.siteUrl).toString();
+const otherLang: Locale = lang === 'es' ? 'en' : 'es';
+
+const altEsPath = alternates?.es ?? (canonicalPath.startsWith('/en/') ? canonicalPath.replace(/^\/en\//, '/es/') : canonicalPath);
+const altEnPath = alternates?.en ?? (canonicalPath.startsWith('/es/') ? canonicalPath.replace(/^\/es\//, '/en/') : canonicalPath);
+const altEsUrl = new URL(altEsPath, siteConfig.siteUrl).toString();
+const altEnUrl = new URL(altEnPath, siteConfig.siteUrl).toString();
+const switchHref = otherLang === 'es' ? altEsPath : altEnPath;
+
+const fullTitle = title === siteConfig.brand ? `${siteConfig.brand} — ${ui[lang].tagline}` : `${title} | ${siteConfig.brand}`;
+const resolvedOgImage = ogImage ? new URL(ogImage, siteConfig.siteUrl).toString() : undefined;
+
+const defaultJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  name: siteConfig.brand,
+  url: siteConfig.siteUrl,
+  inLanguage: lang === 'es' ? 'es-ES' : 'en-US',
+  description: ui[lang].metaDescription,
+};
+
+const structuredData = jsonLd ?? defaultJsonLd;
+const gaId = siteConfig.analytics.gaMeasurementId;
+const loadAdSenseScript = !siteConfig.adsense.isPlaceholder;
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="generator" content={Astro.generator} />
+
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    {noindex ? (
+      <meta name="robots" content="noindex, follow" />
+    ) : (
+      <meta name="robots" content="index, follow, max-image-preview:large" />
+    )}
+
+    <link rel="canonical" href={canonicalUrl} />
+    <link rel="alternate" hreflang="es" href={altEsUrl} />
+    <link rel="alternate" hreflang="en" href={altEnUrl} />
+    <link rel="alternate" hreflang="x-default" href={altEsUrl} />
+    <link rel="alternate" type="application/rss+xml" title={`${siteConfig.brand} (ES)`} href="/rss-es.xml" />
+    <link rel="alternate" type="application/rss+xml" title={`${siteConfig.brand} (EN)`} href="/rss-en.xml" />
+
+    <!-- Open Graph -->
+    <meta property="og:site_name" content={siteConfig.brand} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content={ogType} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:locale" content={lang === 'es' ? 'es_ES' : 'en_US'} />
+    <meta property="og:locale:alternate" content={lang === 'es' ? 'en_US' : 'es_ES'} />
+    {resolvedOgImage && <meta property="og:image" content={resolvedOgImage} />}
+    {publishedTime && <meta property="article:published_time" content={publishedTime} />}
+    {modifiedTime && <meta property="article:modified_time" content={modifiedTime} />}
+    {author && <meta property="article:author" content={author} />}
+
+    <!-- Twitter -->
+    <meta name="twitter:card" content={resolvedOgImage ? 'summary_large_image' : 'summary'} />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={description} />
+    {resolvedOgImage && <meta name="twitter:image" content={resolvedOgImage} />}
+
+    <!-- Google AdSense site verification meta tag (always present so Search/AdSense ownership can verify) -->
+    {!siteConfig.adsense.isPlaceholder && (
+      <meta name="google-adsense-account" content={siteConfig.adsense.clientId} />
+    )}
+
+    <!-- Typography preconnect + load -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..600;1,9..40,400&family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400..500&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Prevent theme FOUC when user has explicitly toggled light/dark -->
+    <script is:inline>
+      try {
+        const saved = localStorage.getItem('meridiano-theme');
+        if (saved === 'light' || saved === 'dark') {
+          document.documentElement.setAttribute('data-theme', saved);
+        }
+      } catch {}
+    </script>
+
+    <!-- Google Consent Mode v2 default (denied until user consents) -->
+    <script is:inline>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() {
+        dataLayer.push(arguments);
+      }
+      gtag('consent', 'default', {
+        ad_storage: 'denied',
+        ad_user_data: 'denied',
+        ad_personalization: 'denied',
+        analytics_storage: 'denied',
+        wait_for_update: 500,
+      });
+    </script>
+
+    <!-- Google AdSense loader (only fires when a real ca-pub-* Publisher ID is set) -->
+    {loadAdSenseScript && (
+      <script
+        async
+        src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${siteConfig.adsense.clientId}`}
+        crossorigin="anonymous"
+      ></script>
+    )}
+
+    <!-- Optional Google Analytics 4 -->
+    {gaId && (
+      <>
+        <script async src={`https://www.googletagmanager.com/gtag/js?id=${gaId}`}></script>
+        <script is:inline define:vars={{ gaId }}>
+          gtag('js', new Date());
+          gtag('config', gaId, { anonymize_ip: true });
+        </script>
+      </>
+    )}
+
+    <!-- Structured Data (JSON-LD) -->
+    <script type="application/ld+json" set:html={JSON.stringify(structuredData)} />
+  </head>
+
+  <body>
+    <a href="#main-content" class="skip-link">{ui[lang].skipToContent}</a>
+    <Header lang={lang} alternateUrl={switchHref} currentPath={Astro.url.pathname} />
+    <main id="main-content">
+      <slot />
+    </main>
+    <Footer lang={lang} />
+    <CookieConsent lang={lang} />
+  </body>
+</html>

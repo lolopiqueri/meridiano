@@ -1,0 +1,541 @@
+/* ==========================================================================
+   Meridiano — Editorial Design System
+   Warm archival paper, deep ink, terracotta accents, fluid optical serif.
+   ========================================================================== */
+
+:root {
+  /* Light palette */
+  --bg-light: #f9f7f3;
+  --surface-light: #ffffff;
+  --wash-light: #f1ece4;
+  --ink-light: #1b1917;
+  --ink-muted-light: #5c564e;
+  --ink-subtle-light: #726b62;
+  --border-light: #e2dcd2;
+  --border-strong-light: #cbc2b4;
+  --accent-light: #8c4a2f;
+  --accent-hover-light: #703923;
+  --accent-contrast-light: #fdfbf8;
+  --ad-bg-light: #f3efe9;
+
+  /* Dark palette */
+  --bg-dark: #141311;
+  --surface-dark: #1d1b18;
+  --wash-dark: #26231e;
+  --ink-dark: #f2eee7;
+  --ink-muted-dark: #b6afa4;
+  --ink-subtle-dark: #948d82;
+  --border-dark: #302c26;
+  --border-strong-dark: #453f36;
+  --accent-dark: #d68866;
+  --accent-hover-dark: #e29b7c;
+  --accent-contrast-dark: #161412;
+  --ad-bg-dark: #1a1815;
+
+  /* Fallback tokens (before light-dark() or OS override) */
+  --bg: var(--bg-light);
+  --surface: var(--surface-light);
+  --wash: var(--wash-light);
+  --ink: var(--ink-light);
+  --ink-muted: var(--ink-muted-light);
+  --ink-subtle: var(--ink-subtle-light);
+  --border: var(--border-light);
+  --border-strong: var(--border-strong-light);
+  --accent: var(--accent-light);
+  --accent-hover: var(--accent-hover-light);
+  --accent-contrast: var(--accent-contrast-light);
+  --ad-bg: var(--ad-bg-light);
+
+  @media (prefers-color-scheme: dark) {
+    --bg: var(--bg-dark);
+    --surface: var(--surface-dark);
+    --wash: var(--wash-dark);
+    --ink: var(--ink-dark);
+    --ink-muted: var(--ink-muted-dark);
+    --ink-subtle: var(--ink-subtle-dark);
+    --border: var(--border-dark);
+    --border-strong: var(--border-strong-dark);
+    --accent: var(--accent-dark);
+    --accent-hover: var(--accent-hover-dark);
+    --accent-contrast: var(--accent-contrast-dark);
+    --ad-bg: var(--ad-bg-dark);
+  }
+
+  @supports (color: light-dark(white, black)) {
+    --bg: light-dark(var(--bg-light), var(--bg-dark));
+    --surface: light-dark(var(--surface-light), var(--surface-dark));
+    --wash: light-dark(var(--wash-light), var(--wash-dark));
+    --ink: light-dark(var(--ink-light), var(--ink-dark));
+    --ink-muted: light-dark(var(--ink-muted-light), var(--ink-muted-dark));
+    --ink-subtle: light-dark(var(--ink-subtle-light), var(--ink-subtle-dark));
+    --border: light-dark(var(--border-light), var(--border-dark));
+    --border-strong: light-dark(var(--border-strong-light), var(--border-strong-dark));
+    --accent: light-dark(var(--accent-light), var(--accent-dark));
+    --accent-hover: light-dark(var(--accent-hover-light), var(--accent-hover-dark));
+    --accent-contrast: light-dark(var(--accent-contrast-light), var(--accent-contrast-dark));
+    --ad-bg: light-dark(var(--ad-bg-light), var(--ad-bg-dark));
+  }
+
+  color-scheme: light dark;
+  accent-color: var(--accent);
+  scrollbar-color: var(--border-strong) var(--bg);
+
+  /* Typography */
+  --font-serif: 'Newsreader', Georgia, 'Times New Roman', serif;
+  --font-sans: 'DM Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  /* Fluid scale (max <= 2.5x min for WCAG 1.4.4 resize) */
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+  --text-xl: clamp(1.25rem, 1.12rem + 0.5vw, 1.5rem);
+  --text-2xl: clamp(1.5rem, 1.25rem + 1.1vw, 2.25rem);
+  --text-3xl: clamp(1.95rem, 1.45rem + 2.1vw, 3.15rem);
+  --text-display: clamp(2.25rem, 1.65rem + 2.6vw, 3.75rem);
+
+  /* Layout */
+  --container-max: 78rem;
+  --reading-max: 44rem;
+  --gutter: clamp(1.125rem, 3vw, 2.5rem);
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --header-height: 4.5rem;
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Manual theme overrides */
+:root[data-theme='light'] {
+  color-scheme: light;
+  --bg: var(--bg-light);
+  --surface: var(--surface-light);
+  --wash: var(--wash-light);
+  --ink: var(--ink-light);
+  --ink-muted: var(--ink-muted-light);
+  --ink-subtle: var(--ink-subtle-light);
+  --border: var(--border-light);
+  --border-strong: var(--border-strong-light);
+  --accent: var(--accent-light);
+  --accent-hover: var(--accent-hover-light);
+  --accent-contrast: var(--accent-contrast-light);
+  --ad-bg: var(--ad-bg-light);
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: var(--bg-dark);
+  --surface: var(--surface-dark);
+  --wash: var(--wash-dark);
+  --ink: var(--ink-dark);
+  --ink-muted: var(--ink-muted-dark);
+  --ink-subtle: var(--ink-subtle-dark);
+  --border: var(--border-dark);
+  --border-strong: var(--border-strong-dark);
+  --accent: var(--accent-dark);
+  --accent-hover: var(--accent-hover-dark);
+  --accent-contrast: var(--accent-contrast-dark);
+  --ad-bg: var(--ad-bg-dark);
+}
+
+/* Reset & Base */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  font-family: var(--font-sans);
+  background-color: var(--bg);
+  color: var(--ink);
+  scroll-behavior: smooth;
+  scrollbar-gutter: stable;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  margin: 0;
+  min-block-size: 100dvb;
+  display: flex;
+  flex-direction: column;
+  line-height: 1.6;
+  background-color: var(--bg);
+  color: var(--ink);
+}
+
+main {
+  flex: 1 0 auto;
+}
+
+img,
+picture,
+svg,
+video {
+  display: block;
+  max-inline-size: 100%;
+}
+
+img {
+  block-size: auto;
+}
+
+a {
+  color: inherit;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+::selection {
+  background-color: color-mix(in srgb, var(--accent) 22%, transparent);
+  color: var(--ink);
+}
+
+/* Skip link */
+.skip-link {
+  position: fixed;
+  inset-block-start: -100%;
+  inset-inline-start: 1rem;
+  z-index: 1000;
+  padding: 0.65rem 1.1rem;
+  background: var(--ink);
+  color: var(--bg);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  text-decoration: none;
+  border-radius: var(--radius-sm);
+}
+
+.skip-link:focus {
+  inset-block-start: 1rem;
+}
+
+/* Focus ring */
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+/* Container utility */
+.container {
+  inline-size: min(100% - 2 * var(--gutter), var(--container-max));
+  margin-inline: auto;
+}
+
+.reading-container {
+  inline-size: min(100% - 2 * var(--gutter), var(--reading-max));
+  margin-inline: auto;
+}
+
+/* Typography utilities */
+.font-serif {
+  font-family: var(--font-serif);
+}
+
+.eyebrow {
+  font-size: var(--text-xs);
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.eyebrow-muted {
+  font-size: var(--text-xs);
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-subtle);
+}
+
+.section-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
+  padding-block-end: 1rem;
+  margin-block-end: 2rem;
+  border-block-end: 1px solid var(--border);
+}
+
+.section-title {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: var(--text-2xl);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+
+.section-link {
+  font-size: var(--text-sm);
+  font-weight: 500;
+  color: var(--ink-muted);
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  transition: color 180ms var(--ease-out);
+}
+
+.section-link:hover {
+  color: var(--accent);
+}
+
+/* Buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  padding: 0.65rem 1.25rem;
+  border-radius: var(--radius-sm);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  line-height: 1.2;
+  cursor: pointer;
+  border: 1px solid transparent;
+  text-decoration: none;
+  transition:
+    background-color 180ms var(--ease-out),
+    color 180ms var(--ease-out),
+    border-color 180ms var(--ease-out),
+    transform 120ms var(--ease-out);
+}
+
+.btn:active {
+  transform: translateY(1px);
+}
+
+.btn-primary {
+  background-color: var(--ink);
+  color: var(--bg);
+}
+
+.btn-primary:hover {
+  background-color: var(--accent);
+  color: var(--accent-contrast);
+}
+
+.btn-secondary {
+  background-color: transparent;
+  color: var(--ink);
+  border-color: var(--border-strong);
+}
+
+.btn-secondary:hover {
+  border-color: var(--ink);
+  background-color: var(--wash);
+}
+
+.btn-ghost {
+  background-color: transparent;
+  color: var(--ink-muted);
+  border-color: transparent;
+}
+
+.btn-ghost:hover {
+  color: var(--ink);
+  background-color: var(--wash);
+}
+
+/* Editorial dividers */
+.rule {
+  border: 0;
+  border-block-start: 1px solid var(--border);
+  margin: 0;
+}
+
+/* Responsive article card grid using subgrid for aligned baselines */
+.article-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+  gap: 2.5rem 2rem;
+}
+
+.article-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 2.5rem 2rem;
+}
+
+@media (max-width: 960px) {
+  .article-grid-3 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .article-grid-3 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Long-form prose styling for articles and legal pages */
+.prose {
+  font-family: var(--font-serif);
+  font-size: clamp(1.0625rem, 1rem + 0.3vw, 1.2rem);
+  line-height: 1.78;
+  color: var(--ink);
+}
+
+.prose > *:first-child {
+  margin-block-start: 0;
+}
+
+.prose p {
+  margin-block: 0 1.45em;
+}
+
+.prose > p:first-of-type::first-letter {
+  font-family: var(--font-serif);
+  font-size: 3.4em;
+  line-height: 0.85;
+  float: inline-start;
+  padding-inline-end: 0.14em;
+  padding-block-start: 0.08em;
+  font-weight: 500;
+  color: var(--accent);
+}
+
+.prose h2 {
+  font-family: var(--font-serif);
+  font-size: clamp(1.5rem, 1.25rem + 0.9vw, 1.95rem);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  margin-block: 2.2em 0.65em;
+  scroll-margin-block-start: calc(var(--header-height) + 1.5rem);
+}
+
+.prose h3 {
+  font-family: var(--font-sans);
+  font-size: 1.05rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  line-height: 1.35;
+  margin-block: 1.8em 0.55em;
+  color: var(--ink);
+  scroll-margin-block-start: calc(var(--header-height) + 1.5rem);
+}
+
+.prose ul,
+.prose ol {
+  margin-block: 0 1.5em;
+  padding-inline-start: 1.4em;
+}
+
+.prose li {
+  margin-block-end: 0.5em;
+}
+
+.prose blockquote {
+  margin: 2em 0;
+  padding: 0.25em 0 0.25em 1.4em;
+  border-inline-start: 2px solid var(--accent);
+  font-style: italic;
+  font-size: 1.12em;
+  line-height: 1.55;
+  color: var(--ink-muted);
+}
+
+.prose blockquote p:last-child {
+  margin-block-end: 0;
+}
+
+.prose strong {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.prose a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--accent) 45%, transparent);
+}
+
+.prose a:hover {
+  text-decoration-color: var(--accent);
+}
+
+.prose hr {
+  border: 0;
+  border-block-start: 1px solid var(--border);
+  margin-block: 2.5em;
+}
+
+.prose table {
+  inline-size: 100%;
+  border-collapse: collapse;
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  margin-block: 1.8em;
+}
+
+.prose th,
+.prose td {
+  text-align: start;
+  padding: 0.7rem 0.9rem;
+  border-block-end: 1px solid var(--border);
+}
+
+.prose th {
+  font-weight: 600;
+  color: var(--ink-muted);
+  font-size: var(--text-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+/* Legal prose variant (no drop cap, sans body for crisp readability) */
+.prose-legal {
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  line-height: 1.72;
+}
+
+.prose-legal > p:first-of-type::first-letter {
+  font-size: inherit;
+  line-height: inherit;
+  float: none;
+  padding: 0;
+  font-weight: inherit;
+  color: inherit;
+}
+
+.prose-legal h2 {
+  font-family: var(--font-serif);
+  font-size: 1.55rem;
+  margin-block: 2em 0.6em;
+}
+
+/* Visually hidden helper */
+.sr-only {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Below-the-fold rendering optimization */
+.deferred-section {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 420px;
+}

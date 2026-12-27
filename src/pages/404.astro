@@ -1,0 +1,45 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="404" lang="es" noindex={true} alternates={{ es: '/es/', en: '/en/' }}>
+  <section class="container not-found">
+    <span class="eyebrow">404</span>
+    <h1 class="not-found-title">Esta página no está en el mapa.</h1>
+    <p class="not-found-body">
+      La dirección puede haber cambiado o no existir. / The page you are looking for may have moved.
+    </p>
+    <div class="not-found-actions">
+      <a href="/es/" class="btn btn-primary">Volver a portada (ES)</a>
+      <a href="/en/" class="btn btn-secondary">Back to home (EN)</a>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .not-found {
+    padding-block: clamp(5rem, 12vh, 9rem);
+    text-align: center;
+    max-inline-size: 38rem;
+  }
+
+  .not-found-title {
+    margin: 0.75rem 0 1rem;
+    font-family: var(--font-serif);
+    font-size: var(--text-3xl);
+    font-weight: 500;
+    line-height: 1.12;
+  }
+
+  .not-found-body {
+    margin: 0 0 2rem;
+    color: var(--ink-muted);
+  }
+
+  .not-found-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.75rem;
+  }
+</style>

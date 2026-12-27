@@ -1,0 +1,142 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { siteConfig, type Locale } from '../../config/site';
+
+export function getStaticPaths() {
+  return [{ params: { lang: 'es' } }, { params: { lang: 'en' } }];
+}
+
+const lang = Astro.params.lang as Locale;
+const isEs = lang === 'es';
+const title = isEs ? 'Política de privacidad y cookies' : 'Privacy & Cookie Policy';
+const description = isEs
+  ? 'Cómo gestionamos tus datos, cookies y los anuncios de Google AdSense en Meridiano.'
+  : 'How Meridiano handles privacy, cookies, and Google AdSense advertising.';
+const lastUpdated = isEs ? '27 de diciembre de 2026' : 'December 27, 2026';
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  lang={lang}
+  alternates={{ es: '/es/privacy/', en: '/en/privacy/' }}
+>
+  <article class="reading-container legal-page">
+    <span class="eyebrow">{isEs ? 'Transparencia legal' : 'Legal transparency'}</span>
+    <h1 class="legal-title">{title}</h1>
+    <p class="legal-updated">
+      {isEs ? 'Última actualización:' : 'Last updated:'} {lastUpdated}
+    </p>
+
+    <div class="prose prose-legal">
+      {isEs ? (
+        <>
+          <p>
+            En <strong>{siteConfig.brand}</strong> ({siteConfig.siteUrl}) respetamos tu privacidad. Esta política explica de forma clara qué información se recopila al visitar el sitio, cómo se utilizan las cookies y cómo intervienen servicios de terceros como <strong>Google AdSense</strong>.
+          </p>
+
+          <h2>1. Responsable y contacto</h2>
+          <p>
+            Si tienes preguntas sobre esta política o deseas ejercer derechos de acceso, rectificación o eliminación de datos, puedes escribirnos a <a href={`mailto:${siteConfig.contactEmail}`}>{siteConfig.contactEmail}</a>.
+          </p>
+
+          <h2>2. Cookies y tecnologías similares</h2>
+          <p>Utilizamos dos categorías principales de almacenamiento y cookies:</p>
+          <ul>
+            <li><strong>Esenciales (siempre activas):</strong> guardan tus preferencias de idioma, tema claro/oscuro y tu decisión sobre privacidad en el propio navegador (<code>localStorage</code>).</li>
+            <li><strong>Publicidad y analítica (opcionales):</strong> solo se activan según tu elección mediante Google Consent Mode v2 y el panel de preferencias de cookies.</li>
+          </ul>
+          <p>
+            Puedes modificar tu elección en cualquier momento desde el enlace <em>Preferencias de cookies</em> en el pie de página.
+          </p>
+
+          <h2>3. Publicidad de Google AdSense y proveedores externos</h2>
+          <p>
+            Este sitio utiliza <strong>Google AdSense</strong> para mostrar anuncios que permiten mantener el contenido gratuito:
+          </p>
+          <ul>
+            <li>Los proveedores de terceros, incluido Google, utilizan cookies para publicar anuncios en función de las visitas anteriores del usuario a este sitio web o a otros sitios web.</li>
+            <li>El uso de cookies publicitarias permite a Google y a sus socios mostrar anuncios basados en tu navegación en internet.</li>
+            <li>Puedes inhabilitar la publicidad personalizada visitando la <a href="https://adssettings.google.com/" target="_blank" rel="noopener noreferrer">Configuración de anuncios de Google</a> o mediante <a href="https://www.aboutads.info/choices/" target="_blank" rel="noopener noreferrer">aboutads.info</a>.</li>
+            <li>Para más detalles sobre cómo Google trata los datos en sitios asociados, consulta <a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener noreferrer">Cómo usa Google la información de sitios o aplicaciones que utilizan nuestros servicios</a>.</li>
+          </ul>
+
+          <h2>4. Formularios y comunicaciones</h2>
+          <p>
+            Si nos envías un correo o te suscribes a nuestra carta semanal, usaremos tu dirección únicamente para responder a tu consulta o enviarte la edición correspondiente. No vendemos ni cedemos listas de correos a terceros.
+          </p>
+
+          <h2>5. Tus derechos (RGPD / CCPA y normativas locales)</h2>
+          <p>
+            Dependiendo de tu país de residencia, tienes derecho a acceder, corregir o solicitar la eliminación de los datos personales asociados a tus comunicaciones con nosotros, así como a retirar tu consentimiento de cookies en cualquier momento.
+          </p>
+        </>
+      ) : (
+        <>
+          <p>
+            At <strong>{siteConfig.brand}</strong> ({siteConfig.siteUrl}), we respect your privacy. This policy explains clearly what information is processed when you visit our site, how cookies are used, and how third-party services such as <strong>Google AdSense</strong> operate.
+          </p>
+
+          <h2>1. Contact</h2>
+          <p>
+            If you have questions about this policy or wish to exercise your privacy rights, email us at <a href={`mailto:${siteConfig.contactEmail}`}>{siteConfig.contactEmail}</a>.
+          </p>
+
+          <h2>2. Cookies & local storage</h2>
+          <p>We use two primary categories:</p>
+          <ul>
+            <li><strong>Essential (always active):</strong> remembers your language selection, light/dark theme preference, and privacy choice locally inside your browser (<code>localStorage</code>).</li>
+            <li><strong>Advertising & analytics (optional):</strong> controlled through Google Consent Mode v2 and our cookie preferences dialog.</li>
+          </ul>
+          <p>
+            You can update your choices anytime via the <em>Cookie preferences</em> link in the footer.
+          </p>
+
+          <h2>3. Google AdSense & third-party vendors</h2>
+          <p>
+            This publication uses <strong>Google AdSense</strong> to display advertising that supports our independent editorial work:
+          </p>
+          <ul>
+            <li>Third-party vendors, including Google, use cookies to serve ads based on a user's prior visits to this website or other websites.</li>
+            <li>Google's use of advertising cookies enables it and its partners to serve ads to users based on their visit to this site and/or other sites on the Internet.</li>
+            <li>Users may opt out of personalized advertising by visiting <a href="https://adssettings.google.com/" target="_blank" rel="noopener noreferrer">Google Ads Settings</a> or <a href="https://www.aboutads.info/choices/" target="_blank" rel="noopener noreferrer">aboutads.info</a>.</li>
+            <li>Learn more about how Google handles data at <a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener noreferrer">How Google uses information from sites or apps that use our services</a>.</li>
+          </ul>
+
+          <h2>4. Email & direct correspondence</h2>
+          <p>
+            When you email us or subscribe to our Sunday dispatch, we use your address solely to reply or send the requested edition. We never sell or rent mailing lists to third parties.
+          </p>
+
+          <h2>5. Your rights (GDPR / CCPA & local laws)</h2>
+          <p>
+            Depending on where you live, you may request access, correction, or deletion of personal data tied to your communications with us, and withdraw cookie consent at any time.
+          </p>
+        </>
+      )}
+    </div>
+  </article>
+</BaseLayout>
+
+<style>
+  .legal-page {
+    padding-block: clamp(2.5rem, 5vw, 4.5rem) 2rem;
+  }
+
+  .legal-title {
+    margin: 0.45rem 0 0.5rem;
+    font-family: var(--font-serif);
+    font-size: var(--text-3xl);
+    font-weight: 500;
+    letter-spacing: -0.025em;
+    line-height: 1.1;
+  }
+
+  .legal-updated {
+    margin: 0 0 2.5rem;
+    padding-block-end: 1.5rem;
+    border-block-end: 1px solid var(--border);
+    font-size: var(--text-sm);
+    color: var(--ink-subtle);
+  }
+</style>

@@ -1,0 +1,225 @@
+---
+import { Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+import type { Locale } from '../config/site';
+import { categories, formatDate, ui } from '../i18n/ui';
+
+interface Props {
+  article: CollectionEntry<'articles'>;
+  lang: Locale;
+  variant?: 'standard' | 'compact' | 'lead';
+  priority?: boolean;
+}
+
+const { article, lang, variant = 'standard', priority = false } = Astro.props;
+const { data } = article;
+const category = categories[data.category];
+const href = `/${lang}/article/${data.slug}/`;
+const categoryHref = `/${lang}/category/${category.slug[lang]}/`;
+const t = ui[lang].article;
+---
+
+<div class="card-container">
+  <article class:list={['article-card', `card-${variant}`]}>
+    <a href={href} class="card-media" tabindex="-1" aria-hidden="true">
+      <Image
+        src={data.cover}
+        alt={data.coverAlt}
+        widths={variant === 'lead' ? [640, 960, 1440] : [400, 640, 960]}
+        sizes={
+          variant === 'lead'
+            ? '(max-width: 960px) 100vw, 62vw'
+            : variant === 'compact'
+              ? '(max-width: 640px) 100vw, 220px'
+              : '(max-width: 640px) 100vw, (max-width: 960px) 50vw, 33vw'
+        }
+        format="webp"
+        quality={82}
+        loading={priority ? 'eager' : 'lazy'}
+        fetchpriority={priority ? 'high' : 'auto'}
+        class="card-img"
+      />
+    </a>
+
+    <div class="card-body">
+      <div class="card-meta-top">
+        <a href={categoryHref} class="eyebrow card-cat">{category.label[lang]}</a>
+        <span class="meta-sep" aria-hidden="true">·</span>
+        <span class="card-time">{data.readingTime} {t.minRead}</span>
+      </div>
+
+      <h3 class="card-title">
+        <a href={href} class="card-title-link">{data.title}</a>
+      </h3>
+
+      {variant !== 'compact' && <p class="card-excerpt">{data.description}</p>}
+
+      <div class="card-footer">
+        <span class="card-author">{data.author}</span>
+        <time datetime={data.pubDate.toISOString()} class="card-date">
+          {formatDate(data.pubDate, lang)}
+        </time>
+      </div>
+    </div>
+  </article>
+</div>
+
+<style>
+  .card-container {
+    container: article-card / inline-size;
+    display: flex;
+    block-size: 100%;
+  }
+
+  .article-card {
+    inline-size: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 1.1rem;
+  }
+
+  .card-media {
+    display: block;
+    aspect-ratio: 16 / 9;
+    border-radius: var(--radius-sm);
+    overflow: clip;
+    background-color: var(--wash);
+  }
+
+  .card-img {
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+    transition: transform 600ms var(--ease-out);
+  }
+
+  .article-card:hover .card-img {
+    transform: scale(1.03);
+  }
+
+  .card-body {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    gap: 0.6rem;
+  }
+
+  .card-meta-top {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    flex-wrap: wrap;
+  }
+
+  .card-cat {
+    text-decoration: none;
+  }
+
+  .card-cat:hover {
+    text-decoration: underline;
+  }
+
+  .meta-sep {
+    color: var(--ink-subtle);
+  }
+
+  .card-time {
+    font-size: var(--text-xs);
+    color: var(--ink-subtle);
+  }
+
+  .card-title {
+    margin: 0;
+    font-family: var(--font-serif);
+    font-weight: 500;
+    font-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.55rem);
+    line-height: 1.22;
+    letter-spacing: -0.015em;
+  }
+
+  .card-title-link {
+    text-decoration: none;
+    transition: color 180ms var(--ease-out);
+  }
+
+  .card-title-link:hover {
+    color: var(--accent);
+  }
+
+  .card-excerpt {
+    margin: 0;
+    font-size: var(--text-sm);
+    line-height: 1.62;
+    color: var(--ink-muted);
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    line-clamp: 3;
+    overflow: clip;
+  }
+
+  .card-footer {
+    margin-block-start: auto;
+    padding-block-start: 0.65rem;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.35rem 1rem;
+    font-size: var(--text-xs);
+    color: var(--ink-subtle);
+    border-block-start: 1px solid var(--border);
+  }
+
+  .card-author {
+    font-weight: 500;
+    color: var(--ink-muted);
+  }
+
+  /* Lead variant */
+  .card-lead .card-title {
+    font-size: var(--text-3xl);
+    line-height: 1.12;
+  }
+
+  .card-lead .card-excerpt {
+    font-size: var(--text-lg);
+    -webkit-line-clamp: 4;
+    line-clamp: 4;
+  }
+
+  /* Compact horizontal layout */
+  .card-compact {
+    display: grid;
+    grid-template-columns: 7.5rem minmax(0, 1fr);
+    gap: 1rem;
+    align-items: start;
+  }
+
+  .card-compact .card-media {
+    aspect-ratio: 4 / 3;
+  }
+
+  .card-compact .card-title {
+    font-size: 1.05rem;
+    line-height: 1.28;
+  }
+
+  .card-compact .card-footer {
+    border-block-start: 0;
+    padding-block-start: 0.15rem;
+  }
+
+  @container article-card (inline-size > 38rem) {
+    .card-lead {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+      gap: 2.25rem;
+      align-items: center;
+    }
+
+    .card-lead .card-footer {
+      margin-block-start: 1rem;
+    }
+  }
+</style>

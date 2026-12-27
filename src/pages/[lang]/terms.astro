@@ -1,0 +1,118 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { siteConfig, type Locale } from '../../config/site';
+
+export function getStaticPaths() {
+  return [{ params: { lang: 'es' } }, { params: { lang: 'en' } }];
+}
+
+const lang = Astro.params.lang as Locale;
+const isEs = lang === 'es';
+const title = isEs ? 'Términos y condiciones' : 'Terms of Service';
+const description = isEs
+  ? 'Condiciones de uso, propiedad intelectual y aviso editorial de Meridiano.'
+  : 'Terms of use, intellectual property, and editorial disclaimer for Meridiano.';
+const lastUpdated = isEs ? '27 de diciembre de 2026' : 'December 27, 2026';
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  lang={lang}
+  alternates={{ es: '/es/terms/', en: '/en/terms/' }}
+>
+  <article class="reading-container legal-page">
+    <span class="eyebrow">{isEs ? 'Transparencia legal' : 'Legal transparency'}</span>
+    <h1 class="legal-title">{title}</h1>
+    <p class="legal-updated">
+      {isEs ? 'Última actualización:' : 'Last updated:'} {lastUpdated}
+    </p>
+
+    <div class="prose prose-legal">
+      {isEs ? (
+        <>
+          <p>
+            Al acceder y navegar por <strong>{siteConfig.brand}</strong> ({siteConfig.siteUrl}), aceptas los siguientes términos básicos de uso.
+          </p>
+
+          <h2>1. Propiedad intelectual</h2>
+          <p>
+            Todos los textos, guías, estructuras editoriales, logotipos y fotografías publicados en {siteConfig.brand} están protegidos por derechos de autor. Puedes compartir enlaces o citar breves fragmentos con atribución clara y enlace directo a la página original. No está permitida la reproducción total sin autorización previa.
+          </p>
+
+          <h2>2. Carácter informativo de las guías</h2>
+          <p>
+            Nuestros artículos sobre viajes, presupuestos, senderismo, estilo de vida y cultura digital tienen fines exclusivamente informativos y editoriales. Horarios de transporte, precios, normativa migratoria y condiciones climáticas cambian con el tiempo: te recomendamos verificar siempre los datos oficiales antes de reservar o emprender un viaje.
+          </p>
+
+          <h2>3. Publicidad y enlaces externos</h2>
+          <p>
+            Esta publicación puede mostrar anuncios gestionados por terceros (como Google AdSense) e incluir enlaces hacia sitios externos útiles. No controlamos ni asumimos responsabilidad sobre el contenido o las políticas de privacidad de sitios ajenos.
+          </p>
+
+          <h2>4. Cambios en los términos</h2>
+          <p>
+            Podemos actualizar esta página ocasionalmente para reflejar cambios técnicos o legales. Las modificaciones entrarán en vigor desde su publicación.
+          </p>
+
+          <p>
+            Para consultas relacionadas con estos términos, contáctanos en <a href={`mailto:${siteConfig.contactEmail}`}>{siteConfig.contactEmail}</a>.
+          </p>
+        </>
+      ) : (
+        <>
+          <p>
+            By accessing and reading <strong>{siteConfig.brand}</strong> ({siteConfig.siteUrl}), you agree to the following terms of use.
+          </p>
+
+          <h2>1. Intellectual property</h2>
+          <p>
+            All articles, guides, editorial design, logos, and photography published on {siteConfig.brand} are protected by copyright. You are welcome to share links or quote brief excerpts with clear attribution and a link back to the original article. Full republication requires prior permission.
+          </p>
+
+          <h2>2. Informational disclaimer</h2>
+          <p>
+            Our stories covering travel, budgeting, trails, lifestyle, and digital culture are provided for informational and editorial purposes only. Transit timetables, pricing, entry rules, and trail weather change frequently — always verify official sources before booking or departing.
+          </p>
+
+          <h2>3. Advertising & external links</h2>
+          <p>
+            This site may display third-party advertisements (including Google AdSense) and link to helpful external resources. We do not control or assume responsibility for the content or privacy practices of third-party websites.
+          </p>
+
+          <h2>4. Updates to these terms</h2>
+          <p>
+            We may revise these terms occasionally to reflect technical or regulatory changes. Updates take effect upon publication on this page.
+          </p>
+
+          <p>
+            Questions about these terms may be sent to <a href={`mailto:${siteConfig.contactEmail}`}>{siteConfig.contactEmail}</a>.
+          </p>
+        </>
+      )}
+    </div>
+  </article>
+</BaseLayout>
+
+<style>
+  .legal-page {
+    padding-block: clamp(2.5rem, 5vw, 4.5rem) 2rem;
+  }
+
+  .legal-title {
+    margin: 0.45rem 0 0.5rem;
+    font-family: var(--font-serif);
+    font-size: var(--text-3xl);
+    font-weight: 500;
+    letter-spacing: -0.025em;
+    line-height: 1.1;
+  }
+
+  .legal-updated {
+    margin: 0 0 2.5rem;
+    padding-block-end: 1.5rem;
+    border-block-end: 1px solid var(--border);
+    font-size: var(--text-sm);
+    color: var(--ink-subtle);
+  }
+</style>

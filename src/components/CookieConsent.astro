@@ -1,0 +1,316 @@
+---
+import type { Locale } from '../config/site';
+import { ui } from '../i18n/ui';
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+const t = ui[lang].consent;
+---
+
+<div
+  id="cookie-banner"
+  class="consent-banner"
+  role="region"
+  aria-labelledby="consent-banner-title"
+  hidden
+>
+  <div class="container consent-inner">
+    <div class="consent-copy">
+      <p id="consent-banner-title" class="consent-title">{t.title}</p>
+      <p class="consent-body">
+        {t.body} <a href={`/${lang}/privacy/`}>{t.privacyLink}</a>.
+      </p>
+    </div>
+
+    <div class="consent-actions">
+      <button type="button" id="consent-manage" class="btn btn-ghost">
+        {t.manage}
+      </button>
+      <button type="button" id="consent-reject" class="btn btn-secondary">
+        {t.rejectAll}
+      </button>
+      <button type="button" id="consent-accept" class="btn btn-primary">
+        {t.acceptAll}
+      </button>
+    </div>
+  </div>
+</div>
+
+<dialog id="consent-dialog" class="consent-dialog" aria-labelledby="consent-dialog-title">
+  <form method="dialog" id="consent-form" class="dialog-inner">
+    <div class="dialog-head">
+      <h2 id="consent-dialog-title" class="dialog-title">{t.dialogTitle}</h2>
+      <button type="button" id="consent-dialog-close" class="dialog-close" aria-label="Close">
+        ×
+      </button>
+    </div>
+
+    <div class="consent-option">
+      <div>
+        <p class="option-title">{t.essentialLabel}</p>
+        <p class="option-desc">{t.essentialDesc}</p>
+      </div>
+      <span class="option-fixed">{t.alwaysOn}</span>
+    </div>
+
+    <label class="consent-option">
+      <div>
+        <p class="option-title">{t.adsLabel}</p>
+        <p class="option-desc">{t.adsDesc}</p>
+      </div>
+      <input type="checkbox" name="ads" id="pref-ads" class="option-check" />
+    </label>
+
+    <label class="consent-option">
+      <div>
+        <p class="option-title">{t.analyticsLabel}</p>
+        <p class="option-desc">{t.analyticsDesc}</p>
+      </div>
+      <input type="checkbox" name="analytics" id="pref-analytics" class="option-check" />
+    </label>
+
+    <div class="dialog-footer">
+      <button type="button" id="consent-dialog-reject" class="btn btn-secondary">
+        {t.rejectAll}
+      </button>
+      <button type="submit" class="btn btn-primary">
+        {t.save}
+      </button>
+    </div>
+  </form>
+</dialog>
+
+<script>
+  interface ConsentState {
+    ads: boolean;
+    analytics: boolean;
+    updatedAt: string;
+  }
+
+  const STORAGE_KEY = 'meridiano-consent-v1';
+  const banner = document.getElementById('cookie-banner');
+  const dialog = document.getElementById('consent-dialog') as HTMLDialogElement | null;
+  const prefAds = document.getElementById('pref-ads') as HTMLInputElement | null;
+  const prefAnalytics = document.getElementById('pref-analytics') as HTMLInputElement | null;
+
+  const readConsent = (): ConsentState | null => {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return null;
+      return JSON.parse(raw) as ConsentState;
+    } catch {
+      return null;
+    }
+  };
+
+  const applyConsent = (state: ConsentState) => {
+    const adValue = state.ads ? 'granted' : 'denied';
+    const analyticsValue = state.analytics ? 'granted' : 'denied';
+    const win = window as unknown as { gtag?: (...args: unknown[]) => void };
+    if (typeof win.gtag === 'function') {
+      win.gtag('consent', 'update', {
+        ad_storage: adValue,
+        ad_user_data: adValue,
+        ad_personalization: adValue,
+        analytics_storage: analyticsValue,
+      });
+    }
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch {
+      // ignore storage errors
+    }
+    if (banner) banner.hidden = true;
+  };
+
+  const existing = readConsent();
+  if (existing) {
+    applyConsent(existing);
+  } else if (banner) {
+    banner.hidden = false;
+  }
+
+  document.getElementById('consent-accept')?.addEventListener('click', () => {
+    applyConsent({ ads: true, analytics: true, updatedAt: new Date().toISOString() });
+  });
+
+  document.getElementById('consent-reject')?.addEventListener('click', () => {
+    applyConsent({ ads: false, analytics: false, updatedAt: new Date().toISOString() });
+  });
+
+  const openPreferences = () => {
+    const current = readConsent();
+    if (prefAds) prefAds.checked = current ? current.ads : false;
+    if (prefAnalytics) prefAnalytics.checked = current ? current.analytics : false;
+    dialog?.showModal();
+  };
+
+  document.getElementById('consent-manage')?.addEventListener('click', openPreferences);
+  document.querySelectorAll('[data-open-consent]').forEach((el) => {
+    el.addEventListener('click', openPreferences);
+  });
+
+  document.getElementById('consent-dialog-close')?.addEventListener('click', () => dialog?.close());
+  document.getElementById('consent-dialog-reject')?.addEventListener('click', () => {
+    applyConsent({ ads: false, analytics: false, updatedAt: new Date().toISOString() });
+    dialog?.close();
+  });
+
+  document.getElementById('consent-form')?.addEventListener('submit', () => {
+    applyConsent({
+      ads: Boolean(prefAds?.checked),
+      analytics: Boolean(prefAnalytics?.checked),
+      updatedAt: new Date().toISOString(),
+    });
+  });
+
+  dialog?.addEventListener('click', (event) => {
+    if (event.target === dialog) dialog.close();
+  });
+</script>
+
+<style>
+  .consent-banner {
+    position: fixed;
+    inset-block-end: 0;
+    inset-inline: 0;
+    z-index: 300;
+    background-color: var(--surface);
+    border-block-start: 1px solid var(--border-strong);
+    box-shadow: 0 -8px 28px rgba(0, 0, 0, 0.08);
+    padding-block: 1.15rem;
+  }
+
+  .consent-inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem 2rem;
+  }
+
+  .consent-copy {
+    flex: 1 1 22rem;
+  }
+
+  .consent-title {
+    margin: 0 0 0.25rem;
+    font-weight: 600;
+    font-size: var(--text-sm);
+    color: var(--ink);
+  }
+
+  .consent-body {
+    margin: 0;
+    font-size: var(--text-xs);
+    line-height: 1.55;
+    color: var(--ink-muted);
+    max-inline-size: 62ch;
+  }
+
+  .consent-body a {
+    color: var(--accent);
+  }
+
+  .consent-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.55rem;
+    align-items: center;
+  }
+
+  .consent-dialog {
+    padding: 0;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-md);
+    background-color: var(--surface);
+    color: var(--ink);
+    inline-size: min(92dvw, 32rem);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.24);
+  }
+
+  .consent-dialog::backdrop {
+    background-color: rgba(15, 13, 11, 0.52);
+    backdrop-filter: blur(2px);
+  }
+
+  .dialog-inner {
+    padding: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .dialog-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-block-end: 0.75rem;
+    border-block-end: 1px solid var(--border);
+  }
+
+  .dialog-title {
+    margin: 0;
+    font-family: var(--font-serif);
+    font-size: 1.5rem;
+    font-weight: 500;
+  }
+
+  .dialog-close {
+    inline-size: 2rem;
+    block-size: 2rem;
+    border: 0;
+    background: transparent;
+    color: var(--ink-muted);
+    font-size: 1.5rem;
+    line-height: 1;
+    cursor: pointer;
+  }
+
+  .consent-option {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1.25rem;
+    padding: 0.85rem 0;
+    border-block-end: 1px solid var(--border);
+    cursor: pointer;
+  }
+
+  .option-title {
+    margin: 0 0 0.2rem;
+    font-size: var(--text-sm);
+    font-weight: 600;
+  }
+
+  .option-desc {
+    margin: 0;
+    font-size: var(--text-xs);
+    color: var(--ink-muted);
+    line-height: 1.5;
+  }
+
+  .option-fixed {
+    font-size: var(--text-xs);
+    font-weight: 500;
+    color: var(--ink-subtle);
+    white-space: nowrap;
+  }
+
+  .option-check {
+    inline-size: 1.15rem;
+    block-size: 1.15rem;
+    margin-block-start: 0.2rem;
+    cursor: pointer;
+  }
+
+  .dialog-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.65rem;
+    padding-block-start: 0.5rem;
+  }
+</style>

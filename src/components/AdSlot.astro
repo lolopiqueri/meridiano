@@ -1,0 +1,149 @@
+---
+import { siteConfig, type Locale } from '../config/site';
+import { ui } from '../i18n/ui';
+
+export type AdVariant = 'leaderboard' | 'inArticle' | 'inFeed' | 'sidebar';
+
+interface Props {
+  variant: AdVariant;
+  lang: Locale;
+  slotId?: string;
+  class?: string;
+}
+
+const { variant, lang, slotId, class: className = '' } = Astro.props;
+const t = ui[lang].ad;
+
+const resolvedSlot = slotId ?? siteConfig.adsense.slots[variant];
+const showLiveAd = !siteConfig.adsense.isPlaceholder;
+const showPreview = !showLiveAd && siteConfig.adsense.showPreview;
+
+const adFormat =
+  variant === 'inArticle'
+    ? 'fluid'
+    : variant === 'leaderboard'
+      ? 'horizontal'
+      : 'auto';
+
+const adLayout = variant === 'inArticle' ? 'in-article' : undefined;
+---
+
+{(showLiveAd || showPreview) && (
+  <aside
+    class:list={['ad-shell', `ad-${variant}`, className]}
+    aria-label={t.label}
+    data-ad-variant={variant}
+  >
+    <span class="ad-label">{t.label}</span>
+    <div class="ad-frame">
+      {showLiveAd ? (
+        <>
+          <ins
+            class="adsbygoogle"
+            style={variant === 'inArticle' ? 'display:block; text-align:center;' : 'display:block'}
+            data-ad-client={siteConfig.adsense.clientId}
+            data-ad-slot={resolvedSlot}
+            data-ad-format={adFormat}
+            data-ad-layout={adLayout}
+            data-full-width-responsive={variant !== 'sidebar' ? 'true' : 'false'}
+          />
+          <script is:inline>
+            (adsbygoogle = window.adsbygoogle || []).push({});
+          </script>
+        </>
+      ) : (
+        <div class="ad-preview">
+          <span class="ad-preview-badge">AdSense</span>
+          <span class="ad-preview-text">{t.previewNote}</span>
+          <span class="ad-preview-meta">{t.formats[variant]}</span>
+        </div>
+      )}
+    </div>
+  </aside>
+)}
+
+<style>
+  .ad-shell {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.4rem;
+    margin-block: 2rem;
+    contain: layout style;
+  }
+
+  .ad-label {
+    font-size: 0.65rem;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-subtle);
+  }
+
+  .ad-frame {
+    inline-size: 100%;
+    display: grid;
+    place-items: center;
+    background-color: var(--ad-bg);
+    border-radius: var(--radius-sm);
+    overflow: clip;
+  }
+
+  /* Explicit reserved block sizes eliminate Cumulative Layout Shift (CLS) */
+  .ad-leaderboard .ad-frame {
+    max-inline-size: 60.625rem;
+    min-block-size: 6.25rem;
+  }
+
+  .ad-inArticle .ad-frame,
+  .ad-inFeed .ad-frame {
+    min-block-size: 15.625rem;
+  }
+
+  .ad-sidebar .ad-frame {
+    inline-size: 100%;
+    max-inline-size: 21rem;
+    min-block-size: 15.625rem;
+  }
+
+  .ad-preview {
+    inline-size: 100%;
+    block-size: 100%;
+    min-block-size: inherit;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.3rem;
+    padding: 1.25rem 1rem;
+    text-align: center;
+    border: 1px dashed var(--border-strong);
+    border-radius: var(--radius-sm);
+  }
+
+  .ad-preview-badge {
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+
+  .ad-preview-text {
+    font-size: var(--text-sm);
+    color: var(--ink-muted);
+    font-weight: 500;
+  }
+
+  .ad-preview-meta {
+    font-size: var(--text-xs);
+    color: var(--ink-subtle);
+    font-family: var(--font-mono);
+  }
+
+  @media (min-width: 768px) {
+    .ad-leaderboard .ad-frame {
+      min-block-size: 6rem;
+    }
+  }
+</style>

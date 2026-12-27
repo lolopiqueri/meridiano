@@ -1,0 +1,561 @@
+---
+import { Image } from 'astro:assets';
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import ArticleCard from '../../../components/ArticleCard.astro';
+import AdSlot from '../../../components/AdSlot.astro';
+import ReadingProgress from '../../../components/ReadingProgress.astro';
+import NewsletterBox from '../../../components/NewsletterBox.astro';
+import { siteConfig, type Locale } from '../../../config/site';
+import { categories, formatDate, ui } from '../../../i18n/ui';
+
+export async function getStaticPaths() {
+  const all = await getCollection('articles');
+  return all.map((entry) => {
+    const pair = all.find(
+      (candidate) =>
+        candidate.data.translationKey === entry.data.translationKey &&
+        candidate.data.lang !== entry.data.lang,
+    );
+    return {
+      params: { lang: entry.data.lang, slug: entry.data.slug },
+      props: { entry, pair },
+    };
+  });
+}
+
+const { entry, pair } = Astro.props as {
+  entry: CollectionEntry<'articles'>;
+  pair?: CollectionEntry<'articles'>;
+};
+
+const { data } = entry;
+const lang = data.lang as Locale;
+const t = ui[lang].article;
+const category = categories[data.category];
+
+const { Content, headings } = await render(entry);
+const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
+
+const related = (
+  await getCollection('articles', (a) => a.data.lang === lang && a.id !== entry.id)
+)
+  .sort((a, b) => {
+    const aSame = a.data.category === data.category ? 1 : 0;
+    const bSame = b.data.category === data.category ? 1 : 0;
+    if (bSame !== aSame) return bSame - aSame;
+    return b.data.pubDate.valueOf() - a.data.pubDate.valueOf();
+  })
+  .slice(0, 3);
+
+const canonicalPath = `/${lang}/article/${data.slug}/`;
+const fullUrl = new URL(canonicalPath, siteConfig.siteUrl).toString();
+const alternates = {
+  es: lang === 'es' ? canonicalPath : pair ? `/es/article/${pair.data.slug}/` : '/es/',
+  en: lang === 'en' ? canonicalPath : pair ? `/en/article/${pair.data.slug}/` : '/en/',
+};
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: data.title,
+    description: data.description,
+    image: new URL(data.cover.src, siteConfig.siteUrl).toString(),
+    datePublished: data.pubDate.toISOString(),
+    dateModified: (data.updatedDate ?? data.pubDate).toISOString(),
+    author: {
+      '@type': 'Person',
+      name: data.author,
+    },
+    publisher: {
+      '@type': 'Organization',
+      name: siteConfig.brand,
+      url: siteConfig.siteUrl,
+    },
+    mainEntityOfPage: {
+      '@type': 'WebPage',
+      '@id': fullUrl,
+    },
+    inLanguage: lang === 'es' ? 'es-ES' : 'en-US',
+    articleSection: category.label[lang],
+    keywords: data.tags.join(', '),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      {
+        '@type': 'ListItem',
+        position: 1,
+        name: ui[lang].nav.home,
+        item: `${siteConfig.siteUrl}/${lang}/`,
+      },
+      {
+        '@type': 'ListItem',
+        position: 2,
+        name: category.label[lang],
+        item: `${siteConfig.siteUrl}/${lang}/category/${category.slug[lang]}/`,
+      },
+      {
+        '@type': 'ListItem',
+        position: 3,
+        name: data.title,
+        item: fullUrl,
+      },
+    ],
+  },
+];
+
+const encodedUrl = encodeURIComponent(fullUrl);
+const encodedTitle = encodeURIComponent(data.title);
+---
+
+<BaseLayout
+  title={data.title}
+  description={data.description}
+  lang={lang}
+  canonicalPath={canonicalPath}
+  alternates={alternates}
+  ogType="article"
+  ogImage={data.cover.src}
+  publishedTime={data.pubDate.toISOString()}
+  modifiedTime={(data.updatedDate ?? data.pubDate).toISOString()}
+  author={data.author}
+  jsonLd={jsonLd}
+>
+  <ReadingProgress />
+
+  <article class="article-page">
+    <header class="container article-header">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href={`/${lang}/`}>{ui[lang].nav.home}</a>
+        <span aria-hidden="true">/</span>
+        <a href={`/${lang}/category/${category.slug[lang]}/`}>{category.label[lang]}</a>
+      </nav>
+
+      <div class="article-kicker">
+        <a href={`/${lang}/category/${category.slug[lang]}/`} class="eyebrow cat-anchor">
+          {category.label[lang]}
+        </a>
+        <span class="meta-dot" aria-hidden="true">·</span>
+        <span class="reading-time">{data.readingTime} {t.minRead}</span>
+      </div>
+
+      <h1 class="article-title">{data.title}</h1>
+      <p class="article-deck">{data.description}</p>
+
+      <div class="article-byline">
+        <div class="byline-author">
+          <span class="byline-label">{t.by}</span>
+          <strong>{data.author}</strong>
+        </div>
+        <div class="byline-dates">
+          <span>
+            {t.published}:{' '}
+            <time datetime={data.pubDate.toISOString()}>{formatDate(data.pubDate, lang)}</time>
+          </span>
+        </div>
+      </div>
+    </header>
+
+    <figure class="container article-hero-figure">
+      <Image
+        src={data.cover}
+        alt={data.coverAlt}
+        widths={[640, 1024, 1440]}
+        sizes="(max-width: 1280px) 100vw, 1200px"
+        format="webp"
+        quality={85}
+        loading="eager"
+        fetchpriority="high"
+        class="article-hero-img"
+      />
+      {data.coverCaption && <figcaption class="article-caption">{data.coverCaption}</figcaption>}
+    </figure>
+
+    <div class="container article-layout">
+      <div class="article-main">
+        <div class="prose">
+          <Content />
+        </div>
+
+        <AdSlot variant="inArticle" lang={lang} />
+
+        <!-- Tags & Privacy-Preserving Static Share Links -->
+        <div class="article-meta-bar">
+          <div class="tags-row">
+            {data.tags.map((tag) => (
+              <span class="tag-chip">{tag}</span>
+            ))}
+          </div>
+
+          <div class="share-row" aria-label={t.share}>
+            <span class="share-label">{t.share}:</span>
+            <button
+              type="button"
+              id="copy-link-btn"
+              class="share-link"
+              data-url={fullUrl}
+              data-copied={t.linkCopied}
+              data-default={t.copyLink}
+            >
+              {t.copyLink}
+            </button>
+            <a
+              class="share-link"
+              href={`https://x.com/intent/tweet?text=${encodedTitle}&url=${encodedUrl}`}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              X
+            </a>
+            <a
+              class="share-link"
+              href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodedUrl}`}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              LinkedIn
+            </a>
+            <a
+              class="share-link"
+              href={`mailto:?subject=${encodedTitle}&body=${encodedUrl}`}
+            >
+              Email
+            </a>
+          </div>
+        </div>
+
+        <!-- Author Bio (E-E-A-T Trust Signal) -->
+        <section class="author-box" aria-label={data.author}>
+          <div class="author-avatar" aria-hidden="true">
+            {data.author
+              .split(' ')
+              .map((w) => w[0])
+              .join('')
+              .slice(0, 2)}
+          </div>
+          <div>
+            <p class="author-name">{data.author}</p>
+            <p class="author-bio">{data.authorBio}</p>
+            <p class="editorial-note">{t.editorialNote}</p>
+          </div>
+        </section>
+      </div>
+
+      <aside class="article-sidebar">
+        <div class="sidebar-sticky">
+          {tocHeadings.length > 0 && (
+            <nav class="toc-box" aria-label={t.tableOfContents}>
+              <p class="eyebrow-muted toc-title">{t.tableOfContents}</p>
+              <ol class="toc-list">
+                {tocHeadings.map((h) => (
+                  <li class={h.depth === 3 ? 'toc-sub' : undefined}>
+                    <a href={`#${h.slug}`}>{h.text}</a>
+                  </li>
+                ))}
+              </ol>
+            </nav>
+          )}
+
+          <AdSlot variant="sidebar" lang={lang} class="sidebar-ad" />
+        </div>
+      </aside>
+    </div>
+  </article>
+
+  <!-- Related Articles -->
+  <section class="container related-section">
+    <div class="section-header">
+      <h2 class="section-title">{t.related}</h2>
+      <a href={`/${lang}/`} class="section-link">{t.backHome} →</a>
+    </div>
+    <div class="article-grid-3">
+      {related.map((item) => (
+        <ArticleCard article={item} lang={lang} />
+      ))}
+    </div>
+  </section>
+
+  <NewsletterBox lang={lang} />
+</BaseLayout>
+
+<script>
+  const btn = document.getElementById('copy-link-btn') as HTMLButtonElement | null;
+  btn?.addEventListener('click', async () => {
+    const url = btn.dataset.url ?? window.location.href;
+    const copiedLabel = btn.dataset.copied ?? 'Copied!';
+    const defaultLabel = btn.dataset.default ?? 'Copy link';
+    try {
+      await navigator.clipboard.writeText(url);
+      btn.textContent = copiedLabel;
+      setTimeout(() => {
+        btn.textContent = defaultLabel;
+      }, 2200);
+    } catch {
+      btn.textContent = url;
+    }
+  });
+</script>
+
+<style>
+  .article-header {
+    padding-block: clamp(2rem, 4.5vw, 3.5rem) 2rem;
+    max-inline-size: 56rem;
+  }
+
+  .breadcrumb {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-size: var(--text-xs);
+    color: var(--ink-subtle);
+    margin-block-end: 1.5rem;
+  }
+
+  .breadcrumb a {
+    text-decoration: none;
+  }
+
+  .breadcrumb a:hover {
+    color: var(--accent);
+  }
+
+  .article-kicker {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-block-end: 0.9rem;
+  }
+
+  .cat-anchor {
+    text-decoration: none;
+  }
+
+  .meta-dot,
+  .reading-time {
+    font-size: var(--text-xs);
+    color: var(--ink-subtle);
+  }
+
+  .article-title {
+    margin: 0;
+    font-family: var(--font-serif);
+    font-size: clamp(2.1rem, 1.5rem + 2.5vw, 3.5rem);
+    font-weight: 500;
+    letter-spacing: -0.028em;
+    line-height: 1.08;
+    color: var(--ink);
+  }
+
+  .article-deck {
+    margin: 1.2rem 0 0;
+    font-size: clamp(1.08rem, 1rem + 0.35vw, 1.28rem);
+    line-height: 1.55;
+    color: var(--ink-muted);
+    max-inline-size: 56ch;
+  }
+
+  .article-byline {
+    margin-block-start: 1.75rem;
+    padding-block-start: 1rem;
+    border-block-start: 1px solid var(--border);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.5rem 1.5rem;
+    font-size: var(--text-sm);
+    color: var(--ink-muted);
+  }
+
+  .byline-author strong {
+    color: var(--ink);
+    font-weight: 600;
+    margin-inline-start: 0.25rem;
+  }
+
+  .article-hero-figure {
+    margin-block: 0 clamp(2.25rem, 5vw, 3.5rem);
+  }
+
+  .article-hero-img {
+    inline-size: 100%;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    border-radius: var(--radius-sm);
+    background-color: var(--wash);
+  }
+
+  .article-caption {
+    margin-block-start: 0.65rem;
+    font-size: var(--text-xs);
+    color: var(--ink-subtle);
+    text-align: center;
+  }
+
+  .article-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 44rem) minmax(16rem, 21rem);
+    justify-content: center;
+    gap: 3rem 4rem;
+    align-items: start;
+  }
+
+  @media (max-width: 1020px) {
+    .article-layout {
+      grid-template-columns: minmax(0, 44rem);
+    }
+  }
+
+  .sidebar-sticky {
+    position: sticky;
+    inset-block-start: calc(var(--header-height) + 1.5rem);
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+  }
+
+  .toc-box {
+    padding: 1.25rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background-color: var(--surface);
+  }
+
+  .toc-title {
+    margin: 0 0 0.85rem;
+  }
+
+  .toc-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    font-size: var(--text-sm);
+    line-height: 1.4;
+  }
+
+  .toc-list a {
+    color: var(--ink-muted);
+    text-decoration: none;
+    transition: color 180ms var(--ease-out);
+  }
+
+  .toc-list a:hover {
+    color: var(--accent);
+  }
+
+  .toc-sub {
+    padding-inline-start: 0.9rem;
+    font-size: var(--text-xs);
+  }
+
+  :global(.sidebar-ad) {
+    margin-block: 0 !important;
+  }
+
+  .article-meta-bar {
+    margin-block-start: 2.25rem;
+    padding-block: 1.25rem;
+    border-block: 1px solid var(--border);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .tags-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+  }
+
+  .tag-chip {
+    font-size: var(--text-xs);
+    color: var(--ink-muted);
+    background-color: var(--wash);
+    padding: 0.25rem 0.65rem;
+    border-radius: 999px;
+  }
+
+  .share-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.65rem;
+    font-size: var(--text-xs);
+  }
+
+  .share-label {
+    color: var(--ink-subtle);
+    font-weight: 500;
+  }
+
+  .share-link {
+    border: 0;
+    background: transparent;
+    padding: 0.2rem 0;
+    color: var(--ink);
+    font-weight: 500;
+    text-decoration: underline;
+    text-decoration-color: var(--border-strong);
+    cursor: pointer;
+  }
+
+  .share-link:hover {
+    color: var(--accent);
+    text-decoration-color: var(--accent);
+  }
+
+  .author-box {
+    margin-block-start: 2.25rem;
+    padding: 1.5rem;
+    background-color: var(--wash);
+    border-radius: var(--radius-sm);
+    display: flex;
+    gap: 1.15rem;
+    align-items: flex-start;
+  }
+
+  .author-avatar {
+    flex: 0 0 3rem;
+    inline-size: 3rem;
+    block-size: 3rem;
+    border-radius: 999px;
+    background-color: var(--ink);
+    color: var(--bg);
+    display: grid;
+    place-items: center;
+    font-family: var(--font-serif);
+    font-size: 1.1rem;
+    font-weight: 500;
+  }
+
+  .author-name {
+    margin: 0 0 0.25rem;
+    font-family: var(--font-serif);
+    font-size: 1.25rem;
+    font-weight: 500;
+  }
+
+  .author-bio {
+    margin: 0 0 0.5rem;
+    font-size: var(--text-sm);
+    color: var(--ink-muted);
+    line-height: 1.55;
+  }
+
+  .editorial-note {
+    margin: 0;
+    font-size: var(--text-xs);
+    color: var(--ink-subtle);
+  }
+
+  .related-section {
+    margin-block-start: 4.5rem;
+  }
+</style>

@@ -1,0 +1,141 @@
+---
+import type { Locale } from '../config/site';
+import { ui } from '../i18n/ui';
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+const t = ui[lang].home;
+---
+
+<section class="newsletter-band" aria-labelledby="newsletter-heading">
+  <div class="container newsletter-inner">
+    <div class="newsletter-copy">
+      <span class="eyebrow">{t.newsletterEyebrow}</span>
+      <h2 id="newsletter-heading" class="newsletter-title">{t.newsletterTitle}</h2>
+      <p class="newsletter-body">{t.newsletterBody}</p>
+    </div>
+
+    <form class="newsletter-form" id="newsletter-form" novalidate>
+      <div class="newsletter-controls">
+        <label for="newsletter-email" class="sr-only">Email</label>
+        <input
+          id="newsletter-email"
+          name="email"
+          type="email"
+          required
+          autocomplete="email"
+          placeholder={t.newsletterPlaceholder}
+          class="newsletter-input"
+        />
+        <button type="submit" class="btn btn-primary">{t.newsletterButton}</button>
+      </div>
+      <p class="newsletter-note">
+        {t.newsletterPrivacyNote} <a href={`/${lang}/privacy/`}>{ui[lang].nav.privacy.toLowerCase()}</a>.
+      </p>
+      <p class="newsletter-status" id="newsletter-status" role="status" aria-live="polite" hidden>
+        {t.newsletterSuccess}
+      </p>
+    </form>
+  </div>
+</section>
+
+<script>
+  const form = document.getElementById('newsletter-form') as HTMLFormElement | null;
+  const emailInput = document.getElementById('newsletter-email') as HTMLInputElement | null;
+  const status = document.getElementById('newsletter-status');
+
+  form?.addEventListener('submit', (event) => {
+    event.preventDefault();
+    if (!emailInput?.value || !emailInput.checkValidity()) {
+      emailInput?.focus();
+      return;
+    }
+    if (status) {
+      status.hidden = false;
+    }
+    form.reset();
+  });
+</script>
+
+<style>
+  .newsletter-band {
+    margin-block-start: 4rem;
+    padding-block: 3.5rem;
+    border-block: 1px solid var(--border);
+    background-color: var(--surface);
+  }
+
+  .newsletter-inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    gap: 2.5rem 3.5rem;
+    align-items: center;
+  }
+
+  @media (max-width: 820px) {
+    .newsletter-inner {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 1.75rem;
+    }
+  }
+
+  .newsletter-title {
+    margin: 0.4rem 0 0.65rem;
+    font-family: var(--font-serif);
+    font-size: var(--text-2xl);
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+  }
+
+  .newsletter-body {
+    margin: 0;
+    font-size: var(--text-base);
+    color: var(--ink-muted);
+    max-inline-size: 46ch;
+  }
+
+  .newsletter-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.65rem;
+  }
+
+  .newsletter-input {
+    flex: 1 1 14rem;
+    min-block-size: 2.75rem;
+    padding-inline: 0.9rem;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    background-color: var(--bg);
+    color: var(--ink);
+  }
+
+  .newsletter-input:focus {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+    border-color: var(--accent);
+  }
+
+  .newsletter-note {
+    margin: 0.65rem 0 0;
+    font-size: var(--text-xs);
+    color: var(--ink-subtle);
+  }
+
+  .newsletter-note a {
+    color: var(--ink-muted);
+  }
+
+  .newsletter-status {
+    margin: 0.85rem 0 0;
+    padding: 0.75rem 0.95rem;
+    border-inline-start: 2px solid var(--accent);
+    background-color: var(--wash);
+    font-size: var(--text-sm);
+    color: var(--ink);
+  }
+</style>
